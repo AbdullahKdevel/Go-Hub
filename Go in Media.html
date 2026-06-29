@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go in Media</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-2: #1c1c1c;
+      --border: #252525;
+      --gold: #5878E0;
+      --gold-light: #7090F0;
+      --gold-dim: rgba(88, 120, 224, 0.12);
+      --text: #f0ece3;
+      --text-2: #999;
+      --text-3: #555;
+      --radius: 12px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    #scroll-bar {
+      position: fixed; top: 0; left: 0;
+      height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      z-index: 1000; transition: width 0.08s linear;
+    }
+
+    nav {
+      position: sticky; top: 0;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px; height: 58px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 9px;
+      font-size: 0.9rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em;
+    }
+
+    .nav-stone {
+      width: 18px; height: 18px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #c8d8ff 0%, #5878E0 40%, #2040a0 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .nav-links { display: flex; gap: 4px; }
+    .nav-links a {
+      color: var(--text-2); text-decoration: none;
+      font-size: 0.78rem; font-weight: 500; padding: 6px 12px; border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface-2); }
+
+    .hero {
+      position: relative; padding: 72px 24px 56px; text-align: center; overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0; opacity: 0.04; pointer-events: none;
+      background-image:
+        linear-gradient(var(--gold) 1px, transparent 1px),
+        linear-gradient(90deg, var(--gold) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .hero-glow {
+      position: absolute; top: -80px; left: 50%; transform: translateX(-50%);
+      width: 560px; height: 360px;
+      background: radial-gradient(ellipse, rgba(88,120,224,0.08) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--gold-dim); border: 1px solid rgba(88,120,224,0.25);
+      color: var(--gold); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 100px; margin-bottom: 22px;
+      animation: fadeDown 0.5s var(--ease) both;
+    }
+
+    .badge-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 2.4s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.65)} }
+
+    h1 {
+      font-size: clamp(2.2rem, 5.5vw, 3.4rem); font-weight: 900;
+      letter-spacing: -0.04em; line-height: 1.07; margin-bottom: 16px;
+      animation: fadeUp 0.5s 0.08s var(--ease) both;
+    }
+    h1 em { font-style: normal; color: var(--gold); }
+
+    .hero-sub {
+      color: var(--text-2); font-size: 1rem; max-width: 440px;
+      margin: 0 auto 28px; animation: fadeUp 0.5s 0.16s var(--ease) both;
+    }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 24px;
+      animation: fadeUp 0.5s 0.24s var(--ease) both;
+    }
+
+    .stat { text-align: center; }
+    .stat-num { font-size: 1.8rem; font-weight: 900; letter-spacing: -0.04em; color: var(--gold); display: block; }
+    .stat-label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+
+    .progress-wrap { padding: 0 24px; max-width: 720px; margin: 0 auto 8px; }
+    .progress-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .progress-label { font-size: 0.72rem; font-weight: 600; color: var(--text-3); letter-spacing: 0.06em; text-transform: uppercase; }
+    .progress-count { font-size: 0.72rem; color: var(--text-3); }
+    .progress-track { height: 3px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; width: 0%; transition: width 0.4s var(--ease); }
+
+    .sections { padding: 40px 24px 80px; max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+
+    .section-block { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+
+    .section-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+    }
+
+    .section-icon { font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
+
+    .section-title { font-size: 0.95rem; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+    .section-meta { font-size: 0.72rem; color: var(--text-3); margin-top: 2px; }
+
+    .section-completion {
+      margin-left: auto; font-size: 0.7rem; font-weight: 700;
+      color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border);
+      padding: 3px 10px; border-radius: 100px; white-space: nowrap; flex-shrink: 0;
+      transition: color 0.3s, background 0.3s, border-color 0.3s;
+    }
+    .section-completion.done { color: var(--gold); background: var(--gold-dim); border-color: rgba(88,120,224,0.25); }
+
+    .lesson-list { display: flex; flex-direction: column; }
+
+    .lesson-card {
+      position: relative; display: flex; align-items: center; gap: 14px;
+      padding: 14px 24px; text-decoration: none; color: inherit;
+      border-bottom: 1px solid var(--border); overflow: hidden;
+      transition: background 0.2s var(--ease);
+    }
+    .lesson-card:last-child { border-bottom: none; }
+    .lesson-card:hover { background: rgba(255,255,255,0.03); }
+    .lesson-card.watched { background: rgba(88,120,224,0.04); }
+
+    .lesson-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 700; color: var(--text-2); flex-shrink: 0;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .lesson-card.watched .lesson-num { background: var(--gold-dim); border-color: rgba(88,120,224,0.3); color: var(--gold); }
+
+    .lesson-title { flex: 1; font-size: 0.875rem; font-weight: 500; color: var(--text); transition: color 0.2s; }
+    .lesson-card.watched .lesson-title { color: var(--text-2); }
+
+    .lesson-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .mark-btn {
+      font-size: 0.68rem; font-weight: 600; color: var(--text-3);
+      background: none; border: 1px solid transparent; cursor: pointer;
+      padding: 4px 9px; border-radius: 5px;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
+      white-space: nowrap; line-height: 1.4;
+    }
+    .mark-btn:hover { color: var(--gold); background: var(--gold-dim); border-color: rgba(88,120,224,0.2); }
+    .lesson-card.watched .mark-btn { color: var(--gold); background: var(--gold-dim); border-color: rgba(88,120,224,0.2); }
+
+    .lesson-arrow { color: var(--text-3); font-size: 0.9rem; transition: color 0.2s, transform 0.2s; line-height: 1; }
+    .lesson-card:hover .lesson-arrow { color: var(--gold); transform: translateX(3px); }
+
+    .ripple {
+      position: absolute; border-radius: 50%; transform: scale(0);
+      animation: ripple-anim 0.55s var(--ease);
+      background: rgba(88,120,224,0.1); pointer-events: none;
+    }
+    @keyframes ripple-anim { to { transform: scale(5); opacity: 0; } }
+
+    #back-top {
+      position: fixed; bottom: 28px; right: 28px;
+      width: 38px; height: 38px; background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 50%; color: var(--text-2);
+      font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(12px);
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease), background 0.2s, color 0.2s, border-color 0.2s;
+      z-index: 100;
+    }
+    #back-top.visible { opacity: 1; transform: translateY(0); }
+    #back-top:hover { background: var(--gold-dim); border-color: rgba(88,120,224,0.3); color: var(--gold); }
+
+    footer {
+      text-align: center; padding: 24px; border-top: 1px solid var(--border);
+      color: var(--text-3); font-size: 0.72rem; letter-spacing: 0.02em;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+
+    @media (max-width: 560px) {
+      nav { padding: 0 16px; }
+      .nav-links a { padding: 6px 8px; font-size: 0.72rem; }
+      .hero { padding: 56px 16px 40px; }
+      .sections { padding: 32px 16px 60px; }
+      .progress-wrap { padding: 0 16px; }
+      .lesson-actions .mark-btn { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="scroll-bar"></div>
+
+  <nav>
+    <div class="nav-logo">
+      <div class="nav-stone"></div>
+      Go in Media
+    </div>
+    <div class="nav-links">
+      <a href="#anime">Anime</a>
+      <a href="#cinema">Cinema</a>
+      <a href="#streaming">Streaming &amp; AI</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span>GoMagic Collection</div>
+      <h1>Go in<br><em>Media</em></h1>
+      <p class="hero-sub">Go through anime, samurai cinema, Korean drama, and the AI documentary that shook the world.</p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">3</span><div class="stat-label">Sections</div></div>
+        <div class="stat"><span class="stat-num">5</span><div class="stat-label">Videos</div></div>
+        <div class="stat"><span class="stat-num" id="watched-count">0</span><div class="stat-label">Watched</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="progress-wrap">
+    <div class="progress-row">
+      <span class="progress-label">Your Progress</span>
+      <span class="progress-count" id="progress-text">0 / 5 completed</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div class="sections">
+
+    <div class="section-block" id="anime">
+      <div class="section-header">
+        <div class="section-icon">&#127999;</div>
+        <div>
+          <div class="section-title">Anime &amp; Manga</div>
+          <div class="section-meta">1 video &middot; Hikaru no Go and the world it created</div>
+        </div>
+        <div class="section-completion" id="comp-anime">0 / 1</div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson-card" href="https://youtu.be/yXq_kNbzV8E" target="_blank" rel="noopener" data-id="1" data-section="anime">
+          <div class="lesson-num">1</div>
+          <div class="lesson-title">Hikaru no Go: Turning Board Game into Exciting Anime</div>
+          <div class="lesson-actions"><button class="mark-btn" data-id="1">Mark watched</button><span class="lesson-arrow">&#8594;</span></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="section-block" id="cinema">
+      <div class="section-header">
+        <div class="section-icon">&#127916;</div>
+        <div>
+          <div class="section-title">Cinema: Gobangiri</div>
+          <div class="section-meta">2 videos &middot; A samurai Go film reviewed twice, from two angles</div>
+        </div>
+        <div class="section-completion" id="comp-cinema">0 / 2</div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson-card" href="https://youtu.be/U5OtPP27_20" target="_blank" rel="noopener" data-id="2" data-section="cinema">
+          <div class="lesson-num">2</div>
+          <div class="lesson-title">Gobangiri: A Tale of Go, Samurai, and Redemption — Movie Review</div>
+          <div class="lesson-actions"><button class="mark-btn" data-id="2">Mark watched</button><span class="lesson-arrow">&#8594;</span></div>
+        </a>
+        <a class="lesson-card" href="https://youtu.be/eUVPGHKPfmo" target="_blank" rel="noopener" data-id="3" data-section="cinema">
+          <div class="lesson-num">3</div>
+          <div class="lesson-title">A Ronin, a Goban, and a Real Game of Go: Why Gobangiri Is a Must-Watch</div>
+          <div class="lesson-actions"><button class="mark-btn" data-id="3">Mark watched</button><span class="lesson-arrow">&#8594;</span></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="section-block" id="streaming">
+      <div class="section-header">
+        <div class="section-icon">&#128250;</div>
+        <div>
+          <div class="section-title">Streaming &amp; AI on Screen</div>
+          <div class="section-meta">2 videos &middot; Netflix drama and the AlphaGo documentary story</div>
+        </div>
+        <div class="section-completion" id="comp-streaming">0 / 2</div>
+      </div>
+      <div class="lesson-list">
+        <a class="lesson-card" href="https://youtu.be/vqE0jRDEYms" target="_blank" rel="noopener" data-id="4" data-section="streaming">
+          <div class="lesson-num">4</div>
+          <div class="lesson-title">Should You Watch Netflix's "The Match"? A Go Player's Review</div>
+          <div class="lesson-actions"><button class="mark-btn" data-id="4">Mark watched</button><span class="lesson-arrow">&#8594;</span></div>
+        </a>
+        <a class="lesson-card" href="https://youtu.be/NxaYBKqrsew" target="_blank" rel="noopener" data-id="5" data-section="streaming">
+          <div class="lesson-num">5</div>
+          <div class="lesson-title">Lee Sedol vs AlphaGo: The Human Mind's Last Stand Against AI</div>
+          <div class="lesson-actions"><button class="mark-btn" data-id="5">Mark watched</button><span class="lesson-arrow">&#8594;</span></div>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    Videos from <a href="https://gomagic.org" target="_blank" rel="noopener">gomagic.org</a>
+    &nbsp;&middot;&nbsp;
+    <a href="./Go Study Hub.html">&#8592; Back to Hub</a>
+  </footer>
+
+  <button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">&#8593;</button>
+
+  <script>
+    const TOTAL = 5;
+    const SECTION_TOTALS = { anime: 1, cinema: 2, streaming: 2 };
+    const watched = new Set(JSON.parse(localStorage.getItem('goInMedia') || '[]'));
+
+    function save() { localStorage.setItem('goInMedia', JSON.stringify([...watched])); }
+
+    function updateProgress() {
+      const n = watched.size;
+      document.getElementById('watched-count').textContent = n;
+      document.getElementById('progress-text').textContent = n + ' / ' + TOTAL + ' completed';
+      document.getElementById('progress-fill').style.width = ((n / TOTAL) * 100) + '%';
+      Object.keys(SECTION_TOTALS).forEach(sec => {
+        const cards = document.querySelectorAll(`.lesson-card[data-section="${sec}"]`);
+        let done = 0;
+        cards.forEach(c => { if (watched.has(c.dataset.id)) done++; });
+        const el = document.getElementById('comp-' + sec);
+        el.textContent = done + ' / ' + SECTION_TOTALS[sec];
+        el.classList.toggle('done', done === SECTION_TOTALS[sec]);
+      });
+    }
+
+    function applyWatched() {
+      watched.forEach(id => {
+        const card = document.querySelector(`.lesson-card[data-id="${id}"]`);
+        if (!card) return;
+        card.classList.add('watched');
+        card.querySelector('.mark-btn').textContent = 'Watched';
+      });
+      updateProgress();
+    }
+
+    function toggleWatched(id) {
+      const card = document.querySelector(`.lesson-card[data-id="${id}"]`);
+      const btn = card.querySelector('.mark-btn');
+      if (watched.has(id)) {
+        watched.delete(id); card.classList.remove('watched'); btn.textContent = 'Mark watched';
+      } else {
+        watched.add(id); card.classList.add('watched'); btn.textContent = 'Watched';
+      }
+      save(); updateProgress();
+    }
+
+    document.querySelectorAll('.mark-btn').forEach(btn => {
+      btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toggleWatched(btn.dataset.id); });
+    });
+
+    document.querySelectorAll('.lesson-card').forEach(card => {
+      card.addEventListener('click', function(e) {
+        const r = document.createElement('span');
+        r.classList.add('ripple');
+        const rect = this.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        r.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px`;
+        this.appendChild(r);
+        setTimeout(() => r.remove(), 600);
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      const max = document.body.scrollHeight - window.innerHeight;
+      document.getElementById('scroll-bar').style.width = (window.scrollY / max * 100) + '%';
+      document.getElementById('back-top').classList.toggle('visible', window.scrollY > 320);
+    }, { passive: true });
+
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.querySelectorAll('.lesson-card').forEach((card, i) => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(8px)';
+          card.style.transition = `opacity 0.3s ${i*0.055}s ease, transform 0.3s ${i*0.055}s ease, background 0.2s ease, border-color 0.2s ease`;
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            card.style.opacity = '1'; card.style.transform = 'translateY(0)';
+          }));
+        });
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.section-block').forEach(el => io.observe(el));
+    applyWatched();
+  </script>
+</body>
+</html>

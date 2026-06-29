@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go Study Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-2: #1c1c1c;
+      --border: #252525;
+      --gold: #C9A84C;
+      --gold-light: #E8C96A;
+      --gold-dim: rgba(201, 168, 76, 0.12);
+      --text: #f0ece3;
+      --text-2: #999;
+      --text-3: #555;
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6; overflow-x: hidden; min-height: 100vh;
+    }
+
+    #scroll-bar {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      z-index: 1000; transition: width 0.08s linear;
+    }
+
+    nav {
+      position: sticky; top: 0;
+      background: rgba(10,10,10,0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border); padding: 0 32px; height: 58px;
+      display: flex; align-items: center; justify-content: space-between; z-index: 100;
+    }
+
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.9rem; font-weight: 700; letter-spacing: -0.02em;
+      text-decoration: none; color: var(--text);
+    }
+
+    .nav-stone {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #fff 0%, var(--gold) 40%, #7a5c1a 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    }
+
+    .nav-right { font-size: 0.75rem; color: var(--text-3); }
+
+    .hero {
+      position: relative; padding: 80px 24px 60px;
+      text-align: center; overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0; opacity: 0.035; pointer-events: none;
+      background-image:
+        linear-gradient(var(--gold) 1px, transparent 1px),
+        linear-gradient(90deg, var(--gold) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .hero-glow {
+      position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 400px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.25);
+      color: var(--gold); font-size: 0.7rem; font-weight: 600;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 100px; margin-bottom: 24px;
+      animation: fadeDown 0.5s var(--ease) both;
+    }
+
+    .badge-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 2.4s ease infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.65)} }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 900;
+      letter-spacing: -0.04em; line-height: 1.07; margin-bottom: 18px;
+      animation: fadeUp 0.5s 0.08s var(--ease) both;
+    }
+    h1 em { font-style: normal; color: var(--gold); }
+
+    .hero-sub {
+      color: var(--text-2); font-size: 1rem; max-width: 400px;
+      margin: 0 auto; animation: fadeUp 0.5s 0.16s var(--ease) both;
+    }
+
+    /* Courses section */
+    .courses-section { padding: 60px 24px 120px; text-align: center; }
+
+    .section-eyebrow {
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 10px;
+      animation: fadeUp 0.5s 0.2s var(--ease) both;
+    }
+
+    .section-heading {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em;
+      color: var(--text); margin-bottom: 60px;
+      animation: fadeUp 0.5s 0.26s var(--ease) both;
+    }
+
+    /* Group label above each fan */
+    .group-label {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .group-label-text {
+      font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text);
+    }
+
+    .group-label-tag {
+      font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--text-3);
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 100px;
+    }
+
+    .group-divider {
+      border: none; border-top: 1px solid var(--border);
+      max-width: 900px; margin: 60px auto 60px;
+    }
+
+    /* Card fan */
+    .card-fan {
+      position: relative; width: 100%; max-width: 900px; height: 520px;
+      margin: 0 auto 28px; overflow: visible;
+    }
+
+    .bento-card {
+      position: absolute; width: 270px; height: 410px;
+      left: 50%; top: 40px; margin-left: -135px;
+      border-radius: 22px; overflow: hidden;
+      text-decoration: none; color: inherit;
+      border: 1px solid var(--border); background: var(--surface);
+      display: flex; flex-direction: column; cursor: pointer;
+      transform-origin: center bottom;
+      transition:
+        transform 0.42s var(--spring),
+        box-shadow 0.42s var(--ease),
+        border-color 0.3s var(--ease);
+      will-change: transform;
+      opacity: 0;
+    }
+
+    .card-top {
+      position: relative; height: 175px; flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px;
+    }
+
+    .card-top-grid {
+      position: absolute; inset: 0; opacity: 0.10;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    .card-top-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(255,255,255,0.06) 0%, transparent 70%); }
+
+    /* Fan 1 card tops */
+    .card-top--blue  { background: linear-gradient(145deg, #0d1f3c 0%, #1a3a6b 60%, #112244 100%); }
+    .card-top--green { background: linear-gradient(145deg, #0d2218 0%, #1a4430 60%, #0d2a1a 100%); }
+    .card-top--gold  { background: linear-gradient(145deg, #1e1200 0%, #3d2a00 60%, #5a3e00 100%); }
+
+    /* Fan 2 card tops */
+    .card-top--purple { background: linear-gradient(145deg, #140d30 0%, #2a1a5e 60%, #1a0d44 100%); }
+    .card-top--red    { background: linear-gradient(145deg, #2e0d0d 0%, #5c1a1a 60%, #3c0d0d 100%); }
+    .card-top--teal   { background: linear-gradient(145deg, #0d2830 0%, #1a4e5c 60%, #0d3040 100%); }
+
+    .card-stone {
+      position: relative; z-index: 1; width: 54px; height: 54px; border-radius: 50%;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5), inset 0 -2px 6px rgba(0,0,0,0.3);
+    }
+
+    .card-stone--white  { background: radial-gradient(circle at 36% 32%, #fff 0%, #e8e8e8 30%, #bbb 60%, #888 100%); }
+    .card-stone--black  { background: radial-gradient(circle at 36% 32%, #8a8a8a 0%, #444 20%, #1a1a1a 55%, #000 100%); }
+    .card-stone--gold   { background: radial-gradient(circle at 36% 32%, #ffe88a 0%, var(--gold) 40%, #7a5c1a 80%, #3a2a00 100%); }
+    .card-stone--purple { background: radial-gradient(circle at 36% 32%, #e8d4ff 0%, #9B7FE8 40%, #4a2a9e 80%, #1a0a50 100%); }
+    .card-stone--red    { background: radial-gradient(circle at 36% 32%, #ffd4c8 0%, #E87050 40%, #8a2a18 80%, #3c0d06 100%); }
+    .card-stone--teal   { background: radial-gradient(circle at 36% 32%, #c4f4ee 0%, #4CB8A8 40%, #1a6b60 80%, #062e28 100%); }
+    .card-top--amber  { background: linear-gradient(145deg, #1e0e00 0%, #4a2800 60%, #2e1800 100%); }
+    .card-top--indigo { background: linear-gradient(145deg, #080f2e 0%, #112060 60%, #0a1640 100%); }
+    .card-stone--amber  { background: radial-gradient(circle at 36% 32%, #ffe8a0 0%, #C8922A 40%, #7a5010 80%, #3a2000 100%); }
+    .card-stone--indigo { background: radial-gradient(circle at 36% 32%, #c8d8ff 0%, #5878E0 40%, #2040a0 80%, #08164a 100%); }
+
+    .card-level-tag {
+      position: relative; z-index: 1;
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 3px 10px; border-radius: 100px;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.75);
+    }
+
+    .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+    .card-title { font-size: 1rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; color: var(--text); margin-bottom: 8px; }
+    .card-desc { font-size: 0.78rem; color: var(--text-2); line-height: 1.55; flex: 1; }
+    .card-stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+    .card-stat { font-size: 0.65rem; font-weight: 600; color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 5px; letter-spacing: 0.03em; }
+
+    .card-cta {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 9px; padding: 9px 14px;
+      font-size: 0.78rem; font-weight: 700; color: var(--gold);
+      transition: background 0.2s, border-color 0.2s; margin-top: auto;
+    }
+    .card-cta-arrow { font-size: 1rem; transition: transform 0.2s var(--spring); }
+    .bento-card:hover .card-cta { background: rgba(201,168,76,0.2); border-color: rgba(201,168,76,0.45); }
+    .bento-card:hover .card-cta-arrow { transform: translateX(4px); }
+
+    .fan-hint { font-size: 0.72rem; color: var(--text-3); letter-spacing: 0.04em; }
+
+    footer {
+      text-align: center; padding: 24px; border-top: 1px solid var(--border);
+      color: var(--text-3); font-size: 0.72rem;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Mobile: stack vertically */
+    @media (max-width: 700px) {
+      .card-fan { height: auto; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0; }
+      .bento-card { position: relative !important; left: auto !important; top: auto !important; margin-left: 0 !important; transform: none !important; z-index: auto !important; width: 100%; max-width: 320px; height: auto; opacity: 1 !important; }
+      .card-top { height: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="scroll-bar"></div>
+
+  <nav>
+    <div class="nav-logo">
+      <div class="nav-stone"></div>
+      Go Study Hub
+    </div>
+    <div class="nav-right">gomagic.org curriculum</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span>Structured Learning</div>
+      <h1>Your <em>Go</em><br>Journey</h1>
+      <p class="hero-sub">Eight courses across three collections — from your first stone to history, masters, and the game on screen.</p>
+    </div>
+  </section>
+
+  <section class="courses-section">
+    <div class="section-eyebrow">Course Library</div>
+    <div class="section-heading">Pick your collection</div>
+
+    <!-- Fan 1: Learn Go Trio -->
+    <div class="group-label">
+      <span class="group-label-text">Learn Go Trio</span>
+      <span class="group-label-tag">Board Progression</span>
+    </div>
+
+    <div class="card-fan" id="cardFan1">
+
+      <a class="bento-card" href="./Go Rules and Basics on 9x9.html" id="card1-0">
+        <div class="card-top card-top--blue">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--white"></div>
+          <div class="card-level-tag">Beginner</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Go Rules &amp; Basics on 9&times;9</div>
+          <div class="card-desc">Rules, capturing, life &amp; death, and scoring — everything to play your first game.</div>
+          <div class="card-stats"><span class="card-stat">3 sections</span><span class="card-stat">9 lessons</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+      <a class="bento-card" href="./The Fundamentals of Go on 13x13.html" id="card1-1">
+        <div class="card-top card-top--green">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--black"></div>
+          <div class="card-level-tag">Intermediate</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Fundamentals of Go on 13&times;13</div>
+          <div class="card-desc">Core strategy, essential techniques, life &amp; death, and ko on the 13&times;13 board.</div>
+          <div class="card-stats"><span class="card-stat">4 sections</span><span class="card-stat">16 lessons</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+      <a class="bento-card" href="./Deeper into the Game of Go on 19x19.html" id="card1-2">
+        <div class="card-top card-top--gold">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--gold"></div>
+          <div class="card-level-tag">Advanced</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Deeper into Go on 19&times;19</div>
+          <div class="card-desc">Opening strategy, tactical fighting, life &amp; death, and endgame on the full board.</div>
+          <div class="card-stats"><span class="card-stat">4 sections</span><span class="card-stat">16 lessons</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="fan-hint">Hover to explore &middot; Click to open</div>
+
+    <hr class="group-divider">
+
+    <!-- Fan 2: Explore & Improve -->
+    <div class="group-label">
+      <span class="group-label-text">Explore &amp; Improve</span>
+      <span class="group-label-tag">GoMagic Collection</span>
+    </div>
+
+    <div class="card-fan" id="cardFan2">
+
+      <a class="bento-card" href="./The Magic of Go.html" id="card2-0">
+        <div class="card-top card-top--purple">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--purple"></div>
+          <div class="card-level-tag">All Levels</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">The Magic of Go</div>
+          <div class="card-desc">Bizarre ko fights, eternal life, bent four — the strangest situations in Go, explained.</div>
+          <div class="card-stats"><span class="card-stat">2 sections</span><span class="card-stat">8 episodes</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+      <a class="bento-card" href="./Typical Mistakes in Baduk.html" id="card2-1">
+        <div class="card-top card-top--red">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--red"></div>
+          <div class="card-level-tag">10–17 kyu</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Typical Mistakes in Baduk</div>
+          <div class="card-desc">Stuck in double-digit kyu? Fix the recurring habits that silently cost you every game.</div>
+          <div class="card-stats"><span class="card-stat">3 sections</span><span class="card-stat">7 lessons</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+      <a class="bento-card" href="./Game Reviews for Beginners.html" id="card2-2">
+        <div class="card-top card-top--teal">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--teal"></div>
+          <div class="card-level-tag">Beginner</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Game Reviews for Beginners</div>
+          <div class="card-desc">Watch Vadim 4d review real beginner games on 9×9 and 13×13 — see the turning points.</div>
+          <div class="card-stats"><span class="card-stat">2 sections</span><span class="card-stat">5 videos</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="fan-hint">Hover to explore &middot; Click to open</div>
+
+    <hr class="group-divider">
+
+    <!-- Fan 3: Go Culture -->
+    <div class="group-label">
+      <span class="group-label-text">Go Culture</span>
+      <span class="group-label-tag">History &amp; Media</span>
+    </div>
+
+    <div class="card-fan" id="cardFan3">
+
+      <a class="bento-card" href="./History of Go.html" id="card3-0">
+        <div class="card-top card-top--amber">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--amber"></div>
+          <div class="card-level-tag">All Levels</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">History of Go</div>
+          <div class="card-desc">Ancient origins, legendary masters Huang Longshi &amp; Kajiwara, and the AlphaGo revolution.</div>
+          <div class="card-stats"><span class="card-stat">3 sections</span><span class="card-stat">8 videos</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+      <a class="bento-card" href="./Go in Media.html" id="card3-1">
+        <div class="card-top card-top--indigo">
+          <div class="card-top-grid"></div><div class="card-top-glow"></div>
+          <div class="card-stone card-stone--indigo"></div>
+          <div class="card-level-tag">All Levels</div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Go in Media</div>
+          <div class="card-desc">Hikaru no Go, samurai cinema, a Netflix drama, and the documentary that shook the world.</div>
+          <div class="card-stats"><span class="card-stat">3 sections</span><span class="card-stat">5 videos</span></div>
+          <div class="card-cta">Open Course <span class="card-cta-arrow">&#8594;</span></div>
+        </div>
+      </a>
+
+    </div>
+
+    <div class="fan-hint">Hover to explore &middot; Click to open</div>
+
+  </section>
+
+  <footer>
+    Curriculum reference from <a href="https://gomagic.org" target="_blank" rel="noopener">gomagic.org</a>
+  </footer>
+
+  <script>
+    window.addEventListener('scroll', () => {
+      const max = document.body.scrollHeight - window.innerHeight;
+      document.getElementById('scroll-bar').style.width = (window.scrollY / max * 100) + '%';
+    }, { passive: true });
+
+    function isMobile() { return window.innerWidth <= 700; }
+
+    // Card geometry constants — must match CSS
+    const CARD_W = 270, CARD_H = 410, CARD_TOP_OFFSET = 40;
+
+    // Parse rotate() and translateY() from a CSS transform string
+    function parseT(s) {
+      const r = s && s.match(/rotate\(([-\d.]+)deg\)/);
+      const t = s && s.match(/translateY\(([-\d.]+)px\)/);
+      return { rot: r ? +r[1] : 0, ty: t ? +t[1] : 0 };
+    }
+
+    // Inverse-transform hit test: check if container point (mx, my) falls inside
+    // a card at the given rotation and translateY.
+    //
+    // CSS transform: rotate(rot) translateY(ty) with transform-origin: center bottom
+    // maps card-local (px, py) to container coords via:
+    //   cx = (px-hw)*cos(r) - (py-ch+ty)*sin(r) + W/2
+    //   cy = (px-hw)*sin(r) + (py-ch+ty)*cos(r) + CARD_TOP_OFFSET+ch
+    // where hw=CARD_W/2, ch=CARD_H, W=container width.
+    //
+    // Inverse: un-rotate around the same pivot to recover (px, py) and bounds-check.
+    function hitTest(mx, my, fanRect, rot, ty) {
+      const rad = rot * Math.PI / 180;
+      const hw  = CARD_W / 2;
+      const ch  = CARD_H;
+      const cx  = mx - fanRect.width / 2;
+      const cy  = my - (CARD_TOP_OFFSET + ch);
+      const u   =  cx * Math.cos(rad) + cy * Math.sin(rad);
+      const v   = -cx * Math.sin(rad) + cy * Math.cos(rad);
+      const px  = u + hw;
+      const py  = v + ch - ty;
+      return px >= 0 && px <= CARD_W && py >= 0 && py <= CARD_H;
+    }
+
+    function makeFan(fanEl, cardEls) {
+      const n = cardEls.length;
+      const base   = n === 2 ? [-17, 10]        : [-22, -5,  12];
+      const spread = n === 2 ? [-26, 18]         : [-28, -8,  18];
+      const zBase  = n === 2 ? [1, 2]            : [1, 2, 3];
+      const hoverT = n === 2
+        ? ['rotate(-5deg) translateY(-62px)', 'rotate(3deg) translateY(-62px)']
+        : ['rotate(-8deg) translateY(-62px)', 'rotate(0deg) translateY(-68px)', 'rotate(6deg) translateY(-62px)'];
+
+      let activeIdx = -1;
+
+      function setDefault() {
+        activeIdx = -1;
+        cardEls.forEach((c, i) => {
+          c.style.transform   = `rotate(${base[i]}deg)`;
+          c.style.zIndex      = String(zBase[i]);
+          c.style.boxShadow   = '';
+          c.style.borderColor = '';
+        });
+      }
+
+      function applyHover(i) {
+        activeIdx = i;
+        cardEls.forEach((c, j) => {
+          if (j === i) {
+            c.style.transform   = hoverT[i];
+            c.style.zIndex      = '10';
+            c.style.boxShadow   = '0 36px 72px rgba(0,0,0,0.65), 0 0 0 1px rgba(201,168,76,0.25)';
+            c.style.borderColor = 'rgba(201,168,76,0.35)';
+          } else {
+            c.style.transform   = `rotate(${spread[j]}deg) translateY(12px)`;
+            c.style.zIndex      = String(zBase[j]);
+            c.style.boxShadow   = '';
+            c.style.borderColor = '';
+          }
+        });
+      }
+
+      fanEl.addEventListener('mousemove', e => {
+        if (isMobile()) return;
+        const rect = fanEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        // Check cards in z-order (highest z first) — frontmost wins on overlap
+        const sorted = Array.from({length: n}, (_, i) => i).sort((a, b) =>
+          (parseInt(cardEls[b].style.zIndex) || zBase[b]) -
+          (parseInt(cardEls[a].style.zIndex) || zBase[a])
+        );
+
+        let hit = -1;
+        for (const i of sorted) {
+          const { rot, ty } = parseT(cardEls[i].style.transform);
+          if (hitTest(mx, my, rect, rot, ty)) { hit = i; break; }
+        }
+
+        if (hit !== activeIdx) {
+          if (hit === -1) setDefault();
+          else applyHover(hit);
+        }
+      });
+
+      fanEl.addEventListener('mouseleave', () => {
+        if (isMobile()) return;
+        setDefault();
+      });
+
+      // Initial positions + stagger fade-in
+      setDefault();
+      cardEls.forEach((card, i) => {
+        setTimeout(() => {
+          card.style.transition = 'opacity 0.4s ease, transform 0.42s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.42s ease, border-color 0.3s ease';
+          card.style.opacity = '1';
+        }, 300 + i * 100);
+      });
+    }
+
+    makeFan(
+      document.getElementById('cardFan1'),
+      [document.getElementById('card1-0'), document.getElementById('card1-1'), document.getElementById('card1-2')]
+    );
+
+    makeFan(
+      document.getElementById('cardFan2'),
+      [document.getElementById('card2-0'), document.getElementById('card2-1'), document.getElementById('card2-2')]
+    );
+
+    makeFan(
+      document.getElementById('cardFan3'),
+      [document.getElementById('card3-0'), document.getElementById('card3-1')]
+    );
+  </script>
+</body>
+</html>
